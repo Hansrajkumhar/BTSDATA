@@ -1,12 +1,11 @@
-from flask import Flask, jsonify, redirect, url_for
+from flask import Flask, render_template, jsonify
 from sheet import compute, google_cred, load_data
 
 app = Flask(__name__)
 
-@app.route("/", methods=["GET", "HEAD"])
+@app.route("/")
 def index():
-    # Simple landing page; you can redirect to /api/data if you prefer
-    return "BTS Data API is live. Try /healthz or /api/data", 200
+    return render_template("index.html")
 
 @app.route("/healthz", methods=["GET", "HEAD"])
 def health_check():

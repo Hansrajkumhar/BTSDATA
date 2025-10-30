@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>BTS Data</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 16px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { position: sticky; top: 0; background: #f7f7f7; }
+  </style>
+</head>
+<body>
+  <h1>BTS Data</h1>
+  <p><a href="/api/data" target="_blank">View raw JSON</a></p>
+  <div id="status">Loading…</div>
+  <table id="tbl" style="display:none">
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+<script>
+(async () => {
+  try {
+    const res = await fetch('/api/data');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const status = document.getElementById('status');
+    const tbl = document.getElementById('tbl');
+    const thead = document.getElementById('thead');
+    const tbody = document.getElementById('tbody');
+
+    if (!Array.isArray(data) || data.length === 0) {
+      status.textContent = 'No data.';
+      return;
+    }
+
+    const cols = Object.keys(data[0]);
+    thead.innerHTML = '<tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+    tbody.innerHTML = data.map(row =>
+      '<tr>' + cols.map(c => `<td>${row[c] ?? ''}</td>`).join('') + '</tr>'
+    ).join('');
+
+    status.remove();
+    tbl.style.display = '';
+  } catch (e) {
+    document.getElementById('status').textContent = 'Error: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>
